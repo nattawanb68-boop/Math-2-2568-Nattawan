@@ -1,0 +1,28 @@
+/* การตั้งค่าพื้นฐาน */
+body { font-family: 'Sarabun', sans-serif; background-color: #f0f2f5; padding: 20px; }
+.container { max-width: 800px; margin: auto; background: white; padding: 30px; border-radius: 15px; box-shadow: 0 4px 10px rgba(0,0,0,0.1); }
+
+/* ส่วนสรุปยอด */
+.summary-card { display: flex; justify-content: space-between; margin-bottom: 25px; gap: 10px; }
+.summary-item { flex: 1; text-align: center; padding: 15px; background: #f8f9fa; border-radius: 10px; }
+.text-success { color: #28a745; }
+.text-danger { color: #dc3545; }
+
+/* ตาราง */
+.table-container { margin-top: 20px; overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+th { background-color: #007bff; color: white; padding: 12px; text-align: left; }
+td { padding: 12px; border-bottom: 1px solid #eee; }
+tr:hover { background-color: #f1f1f1; }
+
+/* สีเฉพาะในตาราง */
+.row-income { color: #28a745; font-weight: bold; }
+.row-expense { color: #dc3545; font-weight: bold; }
+
+/* ฟอร์มและปุ่ม */
+.form-section { background: #e9ecef; padding: 20px; border-radius: 10px; margin-bottom: 20px; }
+.input-group { display: flex; gap: 10px; margin-bottom: 10px; }
+input, select { flex: 1; padding: 8px; border: 1px solid #ccc; border-radius: 5px; }
+.btn-submit { width: 100%; padding: 10px; background: #28a745; color: white; border: none; border-radius: 5px; cursor: pointer; }
+.btn-filter { padding: 5px 15px; border: 1px solid #007bff; background: white; cursor: pointer; border-radius: 20px; }
+.btn-filter.active { background: #007bff; color: white; }
