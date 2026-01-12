@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ระบบบัญชีรายรับ-รายจ่ายของณัฐตะวัน</title>
+    <style>
+        /* --- แก้ไขส่วนสีตรงนี้ --- */
+        body { 
+            font-family: 'Sarabun', sans-serif; 
+            background-color: #000000; /* พื้นหลังเว็บสีดำสนิท */
+            color: #ffffff; /* ตัวอักษรหลักสีขาว */
+            padding: 20px; 
+            display: flex; 
+            justify-content: center; 
+        }
+
+        .container { 
+            width: 100%; 
+            max-width: 800px; 
+            background: #1a1a1a; /* พื้นหลังกล่องคอนเทนเนอร์สีเทาเข้ม */
+            padding: 30px; 
+            border-radius: 15px; 
+            box-shadow: 0 10px 30px rgba(255, 255, 255, 0.05); 
+        }
+
+        h1 { border-bottom: 2px solid #333; padding-bottom: 15px; }
+
+        .summary-card { 
+            display: flex; 
+            justify-content: space-between; 
+            gap: 15px; 
+            margin-bottom: 30px; 
+        }
+
+        .summary-item { 
+            flex: 1; 
+            text-align: center; 
+            padding: 20px; 
+            background: #262626; /* พื้นหลังช่องสรุปยอด */
+            border-radius: 12px; 
+            border: 1px solid #333;
+        }
+
+        .summary-item h2 { margin: 10px 0 0 0; font-size: 28px; }
+
+        /* สีตัวเลข */
+        .text-success { color: #4ade80; } /* สีเขียวสว่างสำหรับโหมดมืด */
+        .text-danger { color: #f87171; }  /* สีแดงสว่างสำหรับโหมดมืด */
+        #balance { color: #60a5fa; }      /* ยอดคงเหลือสีฟ้า */
+
+        table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+        
+        th { 
+            background-color: #0062cc; 
+            color: white; 
+            padding: 15px; 
+            text-align: left; 
+        }
+
+        td { 
+            padding: 15px; 
+            border-bottom: 1px solid #333; 
+            color: #e5e5e5; 
+        }
+
+        tr:hover { background-color: #2d2d2d; }
+
+        .row-income { color: #4ade80; font-weight: bold; }
+        .row-expense { color: #f87171; font-weight: bold; }
+        
+        .btn-del { 
+            color: #f87171; 
+            border: 1px solid #f87171; 
+            background: none; 
+            padding: 4px 10px; 
+            border-radius: 4px; 
+            opacity: 0.5; 
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>💰 บันทึกรายรับ-รายจ่าย</h1>
+
+        <div class="summary-card">
+            <div class="summary-item">
+                <small>รายรับทั้งหมด</small>
+                <h2 id="total-income" class="text-success">0</h2>
+            </div>
+            <div class="summary-item">
+                <small>รายจ่ายทั้งหมด</small>
+                <h2 id="total-expense" class="text-danger">0</h2>
+            </div>
+            <div class="summary-item">
+                <small>ยอดคงเหลือ</small>
+                <h2 id="balance">0</h2>
+            </div>
+        </div>
+
+        <div class="report-section">
+            <h3 style="color: #999;">📜 ประวัติรายการ</h3>
+            <table>
+                <thead>
+                    <tr>
+                        <th>วันที่</th>
+                        <th>หมวดหมู่</th>
+                        <th>ประเภท</th>
+                        <th>จำนวนเงิน</th>
+                        <th>จัดการ</th>
+                    </tr>
+                </thead>
+                <tbody id="transaction-list">
+                    </tbody>
+            </table>
+        </div>
+    </div>
+
+    <script>
+        // ข้อมูลตัวอย่างของคุณ
+    const transactions = [
+            { date: '2026-01-11', category: 'เงินค่าอาหาร', type: 'income', amount: 750 },
+            { date: '2026-01-12', category: 'ผัดกระเพราหมูกรอบ', type: 'expense', amount: 75 },
+            { date: '2026-01-13', category: 'ข้าวผัดกุ้ง', type: 'expense', amount: 60 },
+            { date: '2026-01-14', category: 'ข้าวมันไก่+น้ำอัดลม', type: 'expense', amount: 85 },
+            { date: '2026-01-15', category: 'ขายอะไหล่รถยนต์', type: 'income', amount: 3500 },
+            { date: '2026-01-16', category: 'KFC', type: 'expense', amount: 399 },
+            { date: '2026-01-17', category: 'Diary Queen', type: 'expense', amount: 40 },
+            { date: '2026-01-18', category: 'หมูกระทะย่างเนย', type: 'expense', amount: 250 },
+            { date: '2026-01-19', category: 'ค่าน้ำมัน', type: 'expense', amount: 1500 }
+    ]
+
+        function renderData() {
+            const list = document.getElementById('transaction-list');
+            let totalIncome = 0;
+            let totalExpense = 0;
+
+            list.innerHTML = ''; 
+
+            transactions.forEach(item => {
+                const isIncome = item.type === 'income';
+                if (isIncome) totalIncome += item.amount;
+                else totalExpense += item.amount;
+
+                list.innerHTML += `
+                    <tr>
+                        <td>${item.date}</td>
+                        <td>${item.category}</td>
+                        <td class="${isIncome ? 'row-income' : 'row-expense'}">${isIncome ? 'รายรับ' : 'รายจ่าย'}</td>
+                        <td class="${isIncome ? 'row-income' : 'row-expense'}">${item.amount.toLocaleString()}</td>
+                        <td><button class="btn-del" disabled>ลบ</button></td>
+                    </tr>
+                `;
+            });
+
+            document.getElementById('total-income').innerText = totalIncome.toLocaleString();
+            document.getElementById('total-expense').innerText = totalExpense.toLocaleString();
+            document.getElementById('balance').innerText = (totalIncome - totalExpense).toLocaleString();
+        }
+
+        renderData();
+    </script>
+</body>
+</html>
